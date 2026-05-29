@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Mercado Livre – Abril vs. Maio 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-main: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-secondary: #1a1a2e;
+  --border: #2a2a3e;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8888aa;
+  --accent: #6c63ff;
+  --accent2: #00d4ff;
+  --positive: #00e676;
+  --negative: #ff4d6d;
+  --neutral: #ffd600;
+  --font: 'Inter', 'Segoe UI', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg-main); color: var(--text-primary); font-family: var(--font); min-height: 100vh; }
+
+/* HEADER */
+.header { background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 100%); border-bottom: 1px solid var(--border); padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo-box { width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.header-title h1 { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.header-title p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.header-badge { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; text-align: right; }
+.header-badge .period { font-size: 11px; color: var(--text-secondary); }
+.header-badge .dates { font-size: 13px; font-weight: 600; color: var(--accent2); }
+
+/* LAYOUT */
+.container { max-width: 1400px; margin: 0 auto; padding: 24px 24px; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.kpi-card { background: var(--bg-card); border-top: 3px solid var(--accent); border-radius: 12px; padding: 20px; box-shadow: 0 4px 24px rgba(108,99,255,0.15); position: relative; overflow: hidden; }
+.kpi-card::after { content: ''; position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; border-radius: 50%; background: var(--accent); opacity: 0.05; }
+.kpi-card.accent2 { border-top-color: var(--accent2); }
+.kpi-card.accent2::after { background: var(--accent2); }
+.kpi-card.positive-card { border-top-color: var(--positive); }
+.kpi-card.positive-card::after { background: var(--positive); }
+.kpi-card.neutral-card { border-top-color: var(--neutral); }
+.kpi-card.neutral-card::after { background: var(--neutral); }
+.kpi-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.kpi-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.kpi-delta.pos { background: rgba(0,230,118,0.15); color: var(--positive); }
+.kpi-delta.neg { background: rgba(255,77,109,0.15); color: var(--negative); }
+.kpi-delta.neu { background: rgba(255,214,0,0.15); color: var(--neutral); }
+.kpi-compare { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
+.kpi-compare span { color: var(--text-primary); font-weight: 500; }
+
+/* SECTION */
+.section { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.section-title { font-size: 15px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+.section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; background: var(--bg-main); border-radius: 10px; padding: 4px; }
+.tab-btn { padding: 7px 16px; border: none; background: transparent; color: var(--text-secondary); font-size: 13px; font-family: var(--font); border-radius: 7px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.tab-btn:hover { color: var(--text-primary); background: var(--border); }
+.tab-btn.active { background: var(--accent); color: #fff; font-weight: 500; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* CHARTS */
+.chart-container { position: relative; height: 280px; }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+
+/* COMPARE TABLE */
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th { background: var(--bg-secondary); color: var(--accent); font-weight: 600; padding: 12px 16px; text-align: center; }
+.compare-table th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+.compare-table th:last-child { border-radius: 0 8px 0 0; }
+.compare-table td { padding: 11px 16px; border-bottom: 1px solid rgba(42,42,62,0.5); text-align: center; }
+.compare-table td:first-child { text-align: left; color: var(--text-secondary); font-size: 12px; }
+.compare-table tr:hover td { background: rgba(108,99,255,0.05); }
+.compare-table tr:last-child td { border-bottom: none; }
+.val-pos { color: var(--positive); font-weight: 600; }
+.val-neg { color: var(--negative); font-weight: 600; }
+.val-neu { color: var(--neutral); font-weight: 600; }
+
+/* SEMANA TABLE */
+.semana-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.semana-table th { background: var(--bg-secondary); color: var(--accent); font-weight: 600; padding: 10px 14px; text-align: center; }
+.semana-table th:first-child { text-align: left; }
+.semana-table td { padding: 10px 14px; border-bottom: 1px solid rgba(42,42,62,0.5); text-align: center; font-size: 12px; }
+.semana-table td:first-child { text-align: left; }
+.semana-table tr:hover td { background: rgba(0,212,255,0.05); }
+
+/* PRICE RANGES */
+.price-bar-wrap { margin-bottom: 14px; }
+.price-bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.price-bar-label .range { color: var(--text-secondary); }
+.price-bar-label .pct { color: var(--text-primary); font-weight: 600; }
+.price-bar-track { height: 8px; background: var(--bg-secondary); border-radius: 4px; overflow: hidden; }
+.price-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.price-bar-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+/* INSIGHTS */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .insight-grid { grid-template-columns: 1fr; } }
+.insight-card { background: var(--bg-secondary); border-radius: 10px; padding: 16px; border-left: 3px solid; }
+.insight-card.pos { border-color: var(--positive); }
+.insight-card.neg { border-color: var(--negative); }
+.insight-card.neu { border-color: var(--neutral); }
+.insight-card.info { border-color: var(--accent); }
+.insight-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.insight-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+/* RECS */
+.rec-list { list-style: none; }
+.rec-list li { padding: 12px 16px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); display: flex; gap: 10px; align-items: flex-start; }
+.rec-list li::before { content: '→'; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+
+/* REFERENCE */
+.ref-box { background: var(--bg-secondary); border: 1px dashed var(--border); border-radius: 10px; padding: 16px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 640px) { .ref-box { grid-template-columns: 1fr 1fr; } }
+.ref-item { text-align: center; }
+.ref-item .ref-val { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.ref-item .ref-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* LEGEND */
+.legend { display: flex; gap: 20px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* FOOTER */
+.footer { text-align: center; padding: 24px; color: var(--text-secondary); font-size: 12px; border-top: 1px solid var(--border); margin-top: 8px; }
+
+/* BADGE */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.badge-purple { background: rgba(108,99,255,0.2); color: var(--accent); }
+.badge-cyan { background: rgba(0,212,255,0.2); color: var(--accent2); }
+.badge-green { background: rgba(0,230,118,0.2); color: var(--positive); }
+.badge-red { background: rgba(255,77,109,0.2); color: var(--negative); }
+
+/* HIGHLIGHT BOX */
+.highlight-box { background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(0,212,255,0.05)); border: 1px solid rgba(108,99,255,0.3); border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+.highlight-box .hl-title { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.highlight-box .hl-text { font-size: 14px; color: var(--text-primary); }
+
+/* SCROLL */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-main); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-box">🛒</div>
+    <div class="header-title">
+      <h1>Dashboard Mercado Livre</h1>
+      <p>Análise Comparativa de Desempenho · Abril vs. Maio 2026</p>
+    </div>
+  </div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <div class="header-badge">
+      <div class="period">Período Anterior</div>
+      <div class="dates">29–30 Abril 2026</div>
+    </div>
+    <div class="header-badge">
+      <div class="period">Período Atual</div>
+      <div class="dates">01–28 Maio 2026</div>
+    </div>
+    <div class="header-badge">
+      <div class="period">Gerado em</div>
+      <div class="dates">29/05/2026</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Receita Bruta</div>
+      <div class="kpi-value">R$ 6.704</div>
+      <div class="kpi-sub">Maio 2026</div>
+      <div class="kpi-delta pos">▲ +2.814%</div>
+      <div class="kpi-compare">Abril: <span>R$ 230</span></div>
+    </div>
+    <div class="kpi-card accent2">
+      <div class="kpi-label">Pedidos Realizados</div>
+      <div class="kpi-value">88</div>
+      <div class="kpi-sub">Maio 2026</div>
+      <div class="kpi-delta pos">▲ +1.367%</div>
+      <div class="kpi-compare">Abril: <span>6 pedidos</span></div>
+    </div>
+    <div class="kpi-card positive-card">
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value">R$ 76,18</div>
+      <div class="kpi-sub">Por venda · Maio</div>
+      <div class="kpi-delta pos">▲ +99,5%</div>
+      <div class="kpi-compare">Abril: <span>R$ 38,19</span></div>
+    </div>
+    <div class="kpi-card neutral-card">
+      <div class="kpi-label">Taxa de Conversão</div>
+      <div class="kpi-value">5,31%</div>
+      <div class="kpi-sub">Maio 2026</div>
+      <div class="kpi-delta pos">▲ +15,4%</div>
+      <div class="kpi-compare">Abril: <span>4,60%</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Visitas Totais</div>
+      <div class="kpi-value">1.656</div>
+      <div class="kpi-sub">Maio 2026</div>
+      <div class="kpi-delta pos">▲ +1.155%</div>
+      <div class="kpi-compare">Abril: <span>132 visitas</span></div>
+    </div>
+    <div class="kpi-card accent2">
+      <div class="kpi-label">Preço Médio/Unidade</div>
+      <div class="kpi-value">R$ 69,11</div>
+      <div class="kpi-sub">Por unidade · Maio</div>
+      <div class="kpi-delta pos">▲ +80,9%</div>
+      <div class="kpi-compare">Abril: <span>R$ 38,19</span></div>
+    </div>
+  </div>
+
+  <!-- REFERÊNCIA MARÇO -->
+  <div class="section" style="padding: 16px 24px;">
+    <div class="section-title" style="margin-bottom: 12px;">
+      <span class="dot" style="background: var(--neutral);"></span>
+      Referência Histórica — 27 de Março de 2026
+    </div>
+    <div class="ref-box">
+      <div class="ref-item">
+        <div class="ref-val">R$ 226</div>
+        <div class="ref-lbl">Receita Bruta</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-val">6</div>
+        <div class="ref-lbl">Compradores</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-val">R$ 37,67</div>
+        <div class="ref-lbl">Ticket Médio</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-val">5,56%</div>
+        <div class="ref-lbl">Conversão</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARATIVO TABELA -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot"></span>Comparativo Mês a Mês</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background: var(--accent);"></div>Abril</div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--accent2);"></div>Maio</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th>Abril (29–30/04)</th>
+            <th>Maio (01–28/05)</th>
+            <th>Variação</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Visitas</td>
+            <td>132</td>
+            <td>1.656</td>
+            <td class="val-pos">+1.155%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Compradores únicos</td>
+            <td>5</td>
+            <td>89</td>
+            <td class="val-pos">+1.680%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Quantidade de pedidos</td>
+            <td>6</td>
+            <td>88</td>
+            <td class="val-pos">+1.367%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Unidades vendidas</td>
+            <td>6</td>
+            <td>97</td>
+            <td class="val-pos">+1.517%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Receita bruta</td>
+            <td>R$ 230</td>
+            <td>R$ 6.704</td>
+            <td class="val-pos">+2.814%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Ticket médio (por venda)</td>
+            <td>R$ 38,19</td>
+            <td>R$ 76,18</td>
+            <td class="val-pos">+99,5%</td>
+            <td><span class="badge badge-green">★ Destaque</span></td>
+          </tr>
+          <tr>
+            <td>Preço médio por unidade</td>
+            <td>R$ 38,19</td>
+            <td>R$ 69,11</td>
+            <td class="val-pos">+80,9%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Taxa de conversão</td>
+            <td>4,60%</td>
+            <td>5,31%</td>
+            <td class="val-pos">+15,4%</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Taxa de recompra</td>
+            <td>0,00%</td>
+            <td>0,00%</td>
+            <td class="val-neu">Estável</td>
+            <td><span class="badge badge-red">⚠ Alerta</span></td>
+          </tr>
+          <tr>
+            <td>Cancelamentos</td>
+            <td>0</td>
+            <td>0</td>
+            <td class="val-pos">Estável</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+          <tr>
+            <td>Devoluções</td>
+            <td>0</td>
+            <td>0</td>
+            <td class="val-pos">Estável</td>
+            <td><span class="badge badge-green">✔ Positivo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANÁLISE TEMPORAL TABS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--accent2);"></span>Evolução Temporal</div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('tab-receita', this)">Receita</button>
+        <button class="tab-btn" onclick="showTab('tab-ticket', this)">Ticket Médio</button>
+        <button class="tab-btn" onclick="showTab('tab-pedidos', this)">Pedidos</button>
+        <button class="tab-btn" onclick="showTab('tab-conv', this)">Conversão</button>
+      </div>
+    </div>
+
+    <div id="tab-receita" class="tab-content active">
+      <div class="chart-container">
+        <canvas id="chartReceita"></canvas>
+      </div>
+    </div>
+    <div id="tab-ticket" class="tab-content">
+      <div class="highlight-box">
+        <div class="hl-title">⭐ Destaque Principal</div>
+        <div class="hl-text">O ticket médio dobrou em Maio (+99,5%), com pico de <strong>R$ 686</strong> em 23/05 e forte aceleração na segunda quinzena — impulsionada por produtos de maior valor (categoria >R$ 129).</div>
+      </div>
+      <div class="chart-container">
+        <canvas id="chartTicket"></canvas>
+      </div>
+    </div>
+    <div id="tab-pedidos" class="tab-content">
+      <div class="chart-container">
+        <canvas id="chartPedidos"></canvas>
+      </div>
+    </div>
+    <div id="tab-conv" class="tab-content">
+      <div class="chart-container">
+        <canvas id="chartConv"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANÁLISE SEMANAL -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--positive);"></span>Evolução Semanal — Maio 2026</div>
+    </div>
+    <div style="overflow-x:auto; margin-bottom: 20px;">
+      <table class="semana-table">
+        <thead>
+          <tr>
+            <th>Semana</th>
+            <th>Período</th>
+            <th>Pedidos</th>
+            <th>Receita</th>
+            <th>Ticket Médio</th>
+            <th>Tendência</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Semana 1</strong></td>
+            <td>01–07/05</td>
+            <td>29</td>
+            <td>R$ 1.566</td>
+            <td>R$ 54,00</td>
+            <td><span class="badge badge-cyan">↗ Base sólida</span></td>
+          </tr>
+          <tr>
+            <td><strong>Semana 2</strong></td>
+            <td>08–14/05</td>
+            <td>33</td>
+            <td>R$ 1.214</td>
+            <td>R$ 36,79</td>
+            <td><span class="badge badge-red">↘ Ticket cai</span></td>
+          </tr>
+          <tr>
+            <td><strong>Semana 3</strong></td>
+            <td>15–21/05</td>
+            <td>13</td>
+            <td>R$ 2.293</td>
+            <td style="color: var(--positive); font-weight: 700;">R$ 176,38</td>
+            <td><span class="badge badge-green">★ Pico de valor</span></td>
+          </tr>
+          <tr>
+            <td><strong>Semana 4</strong></td>
+            <td>22–28/05</td>
+            <td>13</td>
+            <td>R$ 1.631</td>
+            <td style="color: var(--accent2); font-weight: 600;">R$ 125,46</td>
+            <td><span class="badge badge-cyan">↗ Ticket alto</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-container">
+      <canvas id="chartSemanal"></canvas>
+    </div>
+  </div>
+
+  <!-- FAIXA DE PREÇOS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--neutral);"></span>Distribuição por Faixa de Preço — Maio 2026</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+      <div>
+        <div class="price-bar-wrap">
+          <div class="price-bar-label">
+            <span class="range">R$ 0 – 29</span>
+            <span class="pct">2,22% dos compradores</span>
+          </div>
+          <div class="price-bar-track">
+            <div class="price-bar-fill" style="width:2.22%; background: var(--text-secondary);"></div>
+          </div>
+          <div class="price-bar-sub">2 compradores · R$ 57 receita</div>
+        </div>
+        <div class="price-bar-wrap">
+          <div class="price-bar-label">
+            <span class="range">R$ 29 – 79 (core)</span>
+            <span class="pct">80% dos compradores</span>
+          </div>
+          <div class="price-bar-track">
+            <div class="price-bar-fill" style="width:80%; background: var(--accent);"></div>
+          </div>
+          <div class="price-bar-sub">72 compradores · R$ 3.119 receita (45% do total)</div>
+        </div>
+        <div class="price-bar-wrap">
+          <div class="price-bar-label">
+            <span class="range">R$ 79 – 130</span>
+            <span class="pct">10% dos compradores</span>
+          </div>
+          <div class="price-bar-track">
+            <div class="price-bar-fill" style="width:10%; background: var(--accent2);"></div>
+          </div>
+          <div class="price-bar-sub">9 compradores · R$ 958 receita (14%)</div>
+        </div>
+        <div class="price-bar-wrap">
+          <div class="price-bar-label">
+            <span class="range">&gt; R$ 129 (premium)</span>
+            <span class="pct">7,78% dos compradores</span>
+          </div>
+          <div class="price-bar-track">
+            <div class="price-bar-fill" style="width:7.78%; background: var(--positive);"></div>
+          </div>
+          <div class="price-bar-sub">7 compradores · <strong style="color:var(--positive);">R$ 2.837 receita (41% do total!)</strong></div>
+        </div>
+      </div>
+      <div>
+        <canvas id="chartFaixa" style="max-height: 220px;"></canvas>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 12px; line-height: 1.6;">
+          🔑 <strong style="color: var(--text-primary);">Insight Chave:</strong> Apenas 7,78% dos compradores (categoria >R$129) geraram 41% de toda a receita de Maio. Em Março, 100% das vendas estavam concentradas na faixa R$29–79.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPRADORES POR TIPO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--negative);"></span>Perfil de Compradores</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div style="background: var(--bg-secondary); border-radius: 10px; padding: 20px; text-align: center;">
+        <div style="font-size: 42px; font-weight: 800; color: var(--positive);">100%</div>
+        <div style="font-size: 14px; color: var(--text-primary); margin-top: 4px;">Novos Compradores</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 1.5;">89 novos compradores em Maio<br>Contribuição: R$ 6.933 (100% da receita)</div>
+      </div>
+      <div style="background: var(--bg-secondary); border-radius: 10px; padding: 20px; text-align: center;">
+        <div style="font-size: 42px; font-weight: 800; color: var(--negative);">0%</div>
+        <div style="font-size: 14px; color: var(--text-primary); margin-top: 4px;">Compradores Recorrentes</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 1.5;">Nenhum comprador retornou em Maio<br>Taxa de recompra: <strong style="color:var(--negative);">0,00%</strong></div>
+      </div>
+    </div>
+    <div style="background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3); border-radius: 8px; padding: 12px 16px; margin-top: 16px;">
+      <span style="color: var(--negative); font-weight: 600; font-size: 13px;">⚠ Ponto de Atenção:</span>
+      <span style="color: var(--text-secondary); font-size: 13px;"> A ausência de compradores recorrentes indica que estratégias de fidelização e pós-venda precisam ser implementadas para aumentar o LTV (valor vitalício do cliente).</span>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--positive);"></span>Pontos Positivos &amp; Negativos</div>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card pos">
+        <div class="insight-title">⭐ Ticket Médio Duplicou</div>
+        <div class="insight-text">O ticket médio passou de R$ 38,19 em Abril para R$ 76,18 em Maio (+99,5%). O principal driver foi a inserção de produtos de maior valor: os 7 compradores da faixa >R$129 geraram R$ 2.837 — 41% de toda a receita do mês.</div>
+      </div>
+      <div class="insight-card pos">
+        <div class="insight-title">📈 Crescimento Explosivo de Volume</div>
+        <div class="insight-text">O volume de pedidos saltou de 6 (Abril) para 88 (Maio), um crescimento de +1.367%. As visitas também aumentaram expressivamente: de 132 para 1.656 (+1.155%), com conversão estável e melhorada.</div>
+      </div>
+      <div class="insight-card pos">
+        <div class="insight-title">🔝 Picos de Alto Valor em Maio</div>
+        <div class="insight-text">Dias de destaque absoluto: 20/05 (R$ 292,91 ticket médio), 23/05 (R$ 686 – provável venda premium única), 19/05 (R$ 222,59) e 16/05 (R$ 194). A semana 3 de Maio foi a mais lucrativa, com R$ 2.293 em apenas 13 pedidos.</div>
+      </div>
+      <div class="insight-card pos">
+        <div class="insight-title">✅ Zero Cancelamentos e Devoluções</div>
+        <div class="insight-text">Em todo o período analisado (Março, Abril e Maio), não houve nenhum cancelamento ou devolução registrado. Isso indica alta qualidade nos produtos, atendimento e logística — fator crítico para manutenção da reputação no Mercado Livre.</div>
+      </div>
+      <div class="insight-card neg">
+        <div class="insight-title">⚠ Taxa de Recompra: Zero</div>
+        <div class="insight-text">100% dos compradores em Maio são novos. Não houve nenhum retorno de clientes anteriores. Isso representa uma oportunidade perdida de receita e indica ausência de estratégias de retenção, e-mail marketing pós-compra ou programa de fidelidade.</div>
+      </div>
+      <div class="insight-card neg">
+        <div class="insight-title">📉 Queda de Volume na Semana 3 e 4</div>
+        <div class="insight-text">As semanas 3 e 4 de Maio tiveram apenas 13 pedidos cada, contra 29–33 nas primeiras semanas. Embora o ticket alto compensou em receita, a redução no volume pode indicar menor visibilidade dos produtos ou menor tráfego orgânico.</div>
+      </div>
+      <div class="insight-card neg">
+        <div class="insight-title">📉 Ticket Caiu na Semana 2</div>
+        <div class="insight-text">Na semana 2 (08–14/05), o ticket médio recuou para R$ 36,79 — abaixo até dos valores de Abril. Isso coincide com o maior volume de pedidos (33), sugerindo que vendas de menor valor dominaram nesse período.</div>
+      </div>
+      <div class="insight-card neu">
+        <div class="insight-title">📊 Concentração em Produtos Core</div>
+        <div class="insight-text">80% dos compradores adquiriram produtos na faixa R$29–79, mas esses geraram apenas 45% da receita. A faixa premium (>R$129) com apenas 7,78% dos compradores foi responsável por 41% do faturamento — sinalizando alto potencial de upsell.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMENDAÇÕES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="dot" style="background: var(--accent2);"></span>Recomendações Acionáveis</div>
+    </div>
+    <ul class="rec-list">
+      <li><strong style="color:var(--text-primary);">Expandir catálogo premium:</strong> A faixa &gt;R$129 gerou 41% da receita com menos de 8% dos compradores. Ampliar o portfólio nessa faixa é a estratégia de maior impacto para manter o ticket elevado.</li>
+      <li><strong style="color:var(--text-primary);">Implementar estratégia de retenção:</strong> Taxa de recompra 0% é o maior risco atual. Configurar mensagens automáticas pós-compra no Mercado Livre, oferecer cupons de desconto para segunda compra, e ativar ferramentas de fidelização disponíveis na plataforma.</li>
+      <li><strong style="color:var(--text-primary);">Investigar queda de volume nas semanas 3–4:</strong> Verificar se houve mudança no posicionamento dos anúncios, alteração de preços ou concorrência nova. Considerar campanhas de tráfego (Mercado Ads) para sustentar o volume enquanto o ticket se mantém alto.</li>
+      <li><strong style="color:var(--text-primary);">Replicar o que funcionou na semana 3:</strong> A semana 15–21/05 teve o maior ticket médio (R$ 176). Identificar quais produtos ou estratégias foram utilizadas nesse período e sistematizá-las.</li>
+      <li><strong style="color:var(--text-primary);">Trabalhar a recuperação do ticket na semana 2:</strong> A semana 08–14/05 teve o menor ticket (R$ 36,79) com o maior volume. Avaliar se esses pedidos foram promovidos com descontos ou se é preciso ajustar a visibilidade dos produtos premium.</li>
+      <li><strong style="color:var(--text-primary);">Capitalizar sobre zero cancelamentos/devoluções:</strong> A ausência de problemas pós-venda é um ativo. Incentivar clientes satisfeitos a deixarem avaliações para aumentar o ranking orgânico dos produtos no Mercado Livre.</li>
+    </ul>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Relatório gerado automaticamente · Dados: Mercado Livre Business Report · Período: 27/03/2026 – 29/05/2026 · Gerado em 29/05/2026
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ===================== DATA =====================
+const allData = [
+  { date:'29/04', month:'Abril', visits:73, sales:3, units:3, gross:115, avgSale:38.19, conv:4.11 },
+  { date:'30/04', month:'Abril', visits:59, sales:3, units:3, gross:115, avgSale:38.19, conv:5.08 },
+  { date:'01/05', month:'Maio', visits:57, sales:3, units:3, gross:118, avgSale:39.28, conv:5.26 },
+  { date:'02/05', month:'Maio', visits:59, sales:3, units:3, gross:111, avgSale:37.09, conv:5.08 },
+  { date:'03/05', month:'Maio', visits:85, sales:3, units:3, gross:115, avgSale:38.19, conv:3.53 },
+  { date:'04/05', month:'Maio', visits:76, sales:3, units:3, gross:115, avgSale:38.19, conv:3.95 },
+  { date:'05/05', month:'Maio', visits:93, sales:4, units:4, gross:137, avgSale:34.14, conv:4.30 },
+  { date:'06/05', month:'Maio', visits:102, sales:1, units:1, gross:39, avgSale:39.28, conv:0.98 },
+  { date:'07/05', month:'Maio', visits:94, sales:12, units:18, gross:931, avgSale:77.61, conv:12.77 },
+  { date:'08/05', month:'Maio', visits:70, sales:6, units:6, gross:242, avgSale:40.37, conv:8.57 },
+  { date:'09/05', month:'Maio', visits:53, sales:3, units:3, gross:110, avgSale:36.82, conv:5.66 },
+  { date:'10/05', month:'Maio', visits:50, sales:4, units:4, gross:139, avgSale:34.84, conv:8.00 },
+  { date:'11/05', month:'Maio', visits:52, sales:8, units:8, gross:290, avgSale:36.19, conv:15.38 },
+  { date:'12/05', month:'Maio', visits:69, sales:2, units:2, gross:74, avgSale:36.82, conv:2.90 },
+  { date:'13/05', month:'Maio', visits:91, sales:8, units:8, gross:290, avgSale:36.19, conv:8.79 },
+  { date:'14/05', month:'Maio', visits:50, sales:2, units:2, gross:69, avgSale:34.31, conv:4.00 },
+  { date:'15/05', month:'Maio', visits:30, sales:2, units:2, gross:142, avgSale:71.14, conv:6.67 },
+  { date:'16/05', month:'Maio', visits:31, sales:3, units:3, gross:582, avgSale:194.00, conv:9.68 },
+  { date:'17/05', month:'Maio', visits:40, sales:1, units:1, gross:102, avgSale:102.18, conv:2.50 },
+  { date:'18/05', month:'Maio', visits:60, sales:2, units:2, gross:143, avgSale:71.46, conv:3.33 },
+  { date:'19/05', month:'Maio', visits:39, sales:2, units:2, gross:445, avgSale:222.59, conv:5.13 },
+  { date:'20/05', month:'Maio', visits:46, sales:3, units:3, gross:879, avgSale:292.91, conv:6.52 },
+  { date:'21/05', month:'Maio', visits:54, sales:0, units:0, gross:0, avgSale:0, conv:0.00 },
+  { date:'22/05', month:'Maio', visits:47, sales:1, units:3, gross:114, avgSale:114.30, conv:2.13 },
+  { date:'23/05', month:'Maio', visits:38, sales:1, units:2, gross:686, avgSale:686.00, conv:2.63 },
+  { date:'24/05', month:'Maio', visits:28, sales:1, units:1, gross:34, avgSale:34.08, conv:3.57 },
+  { date:'25/05', month:'Maio', visits:24, sales:1, units:1, gross:126, avgSale:125.73, conv:4.17 },
+  { date:'26/05', month:'Maio', visits:49, sales:2, units:2, gross:72, avgSale:36.21, conv:4.08 },
+  { date:'27/05', month:'Maio', visits:88, sales:4, units:4, gross:137, avgSale:34.31, conv:4.55 },
+  { date:'28/05', month:'Maio', visits:81, sales:3, units:3, gross:462, avgSale:153.88, conv:3.70 }
+];
+
+const labels = allData.map(d => d.date);
+const borderColors = allData.map(d => d.month === 'Abril' ? 'rgba(108,99,255,0.5)' : 'rgba(0,212,255,0.5)');
+const bgColors = allData.map(d => d.month === 'Abril' ? 'rgba(108,99,255,0.7)' : 'rgba(0,212,255,0.7)');
+
+Chart.defaults.color = '#8888aa';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+Chart.defaults.font.size = 11;
+
+function makeGradient(ctx, color1, color2) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, color1);
+  gradient.addColorStop(1, color2);
+  return gradient;
+}
+
+// ===================== CHART: RECEITA =====================
+(function() {
+  const ctx = document.getElementById('chartReceita').getContext('2d');
+  const gradient = makeGradient(ctx, 'rgba(108,99,255,0.4)', 'rgba(108,99,255,0.02)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Receita Bruta (R$)',
+        data: allData.map(d => d.gross),
+        borderColor: '#6c63ff',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2,
+        pointBackgroundColor: bgColors,
+        pointRadius: 4,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `R$ ${ctx.raw.toFixed(2)}`,
+            title: ctx => `${ctx[0].label} (${allData[ctx[0].dataIndex].month})`
+          },
+          backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR') }
+        }
+      }
+    }
+  });
+})();
+
+// ===================== CHART: TICKET MÉDIO =====================
+(function() {
+  const ctx = document.getElementById('chartTicket').getContext('2d');
+  const gradient = makeGradient(ctx, 'rgba(0,230,118,0.4)', 'rgba(0,230,118,0.02)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Ticket Médio (R$)',
+        data: allData.map(d => d.avgSale),
+        borderColor: '#00e676',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.3,
+        borderWidth: 2,
+        pointBackgroundColor: allData.map(d => d.avgSale > 100 ? '#ffd600' : '#00e676'),
+        pointRadius: allData.map(d => d.avgSale > 100 ? 7 : 4),
+        pointHoverRadius: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `R$ ${ctx.raw.toFixed(2)}`,
+            title: ctx => `${ctx[0].label} (${allData[ctx[0].dataIndex].month})`
+          },
+          backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { callback: v => 'R$ ' + v }
+        }
+      }
+    }
+  });
+})();
+
+// ===================== CHART: PEDIDOS =====================
+(function() {
+  const ctx = document.getElementById('chartPedidos').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Pedidos',
+        data: allData.map(d => d.sales),
+        backgroundColor: bgColors,
+        borderColor: borderColors,
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: ctx => `${ctx[0].label} (${allData[ctx[0].dataIndex].month})`
+          },
+          backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+})();
+
+// ===================== CHART: CONVERSÃO =====================
+(function() {
+  const ctx = document.getElementById('chartConv').getContext('2d');
+  const gradient = makeGradient(ctx, 'rgba(255,214,0,0.35)', 'rgba(255,214,0,0.02)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Conversão (%)',
+        data: allData.map(d => d.conv),
+        borderColor: '#ffd600',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2,
+        pointRadius: 3,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.raw.toFixed(2)}%`,
+            title: ctx => `${ctx[0].label} (${allData[ctx[0].dataIndex].month})`
+          },
+          backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { callback: v => v + '%' }
+        }
+      }
+    }
+  });
+})();
+
+// ===================== CHART: SEMANAL =====================
+(function() {
+  const ctx = document.getElementById('chartSemanal').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Semana 1\n01–07/05', 'Semana 2\n08–14/05', 'Semana 3\n15–21/05', 'Semana 4\n22–28/05'],
+      datasets: [
+        {
+          label: 'Receita (R$)',
+          data: [1566, 1214, 2293, 1631],
+          backgroundColor: ['rgba(108,99,255,0.7)', 'rgba(255,77,109,0.7)', 'rgba(0,230,118,0.7)', 'rgba(0,212,255,0.7)'],
+          borderColor: ['#6c63ff', '#ff4d6d', '#00e676', '#00d4ff'],
+          borderWidth: 1, borderRadius: 6, yAxisID: 'y'
+        },
+        {
+          label: 'Ticket Médio (R$)',
+          data: [54.00, 36.79, 176.38, 125.46],
+          type: 'line',
+          borderColor: '#ffd600',
+          backgroundColor: 'rgba(255,214,0,0.1)',
+          borderWidth: 2, tension: 0.4,
+          pointBackgroundColor: '#ffd600', pointRadius: 6,
+          yAxisID: 'y2'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#8888aa', boxWidth: 12, padding: 16 } },
+        tooltip: { backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1 }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { callback: v => 'R$' + v }
+        },
+        y2: {
+          position: 'right', grid: { display: false },
+          ticks: { color: '#ffd600', callback: v => 'R$' + v }
+        }
+      }
+    }
+  });
+})();
+
+// ===================== CHART: FAIXA DE PREÇO =====================
+(function() {
+  const ctx = document.getElementById('chartFaixa').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['R$ 0–29', 'R$ 29–79 (Core)', 'R$ 79–130', '> R$ 129 (Premium)'],
+      datasets: [{
+        data: [57, 3119, 958, 2837],
+        backgroundColor: ['rgba(136,136,170,0.6)', 'rgba(108,99,255,0.8)', 'rgba(0,212,255,0.8)', 'rgba(0,230,118,0.9)'],
+        borderColor: ['#8888aa', '#6c63ff', '#00d4ff', '#00e676'],
+        borderWidth: 2, hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8888aa', boxWidth: 12, padding: 10, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` R$ ${ctx.raw.toLocaleString('pt-BR')} (${((ctx.raw / 6971) * 100).toFixed(1)}%)`
+          },
+          backgroundColor: '#1a1a2e', borderColor: '#2a2a3e', borderWidth: 1
+        }
+      }
+    }
+  });
+})();
+
+// ===================== TAB LOGIC =====================
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  // Trigger chart resize
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 50);
+}
+</script>
+</body>
+</html>
